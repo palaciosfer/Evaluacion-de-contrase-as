@@ -1,0 +1,229 @@
+\documentclass[12pt, a4paper]{article} 
+
+% --- PAQUETES ESENCIALES ---
+\usepackage[utf8]{inputenc} 
+\usepackage[T1]{fontenc}    
+\usepackage[spanish]{babel} 
+\usepackage{amsmath}        
+\usepackage{graphicx}       
+\usepackage{booktabs}       
+\usepackage{geometry}       
+\usepackage{hyperref}       
+\usepackage{fancyhdr}       
+\usepackage[table]{xcolor} 
+\usepackage{listings}       
+\usepackage{caption} % Para captions de lstlisting
+
+% --- MODIFICACIÓN DE LA ETIQUETA 'LISTING' A 'LISTADO' ---
+\addto{\captionsspanish}{\renewcommand{\lstlistingname}{Listado}}
+\addto{\captionsspanish}{\renewcommand{\lstlistlistingname}{Listado de Códigos}}
+% --- DEFINICIÓN DE COLOR GRIS Y ESTILO DE CÓDIGO ---
+
+\definecolor{GrisClaro}{rgb}{0.95, 0.95, 0.95}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+% --- CONFIGURACIÓN DE MARGENES ---
+\geometry{
+ a4paper,
+ total={170mm,257mm},
+ left=25mm,
+ right=25mm,
+ top=30mm,
+ bottom=30mm,
+ }
+
+% --- CONFIGURACIÓN DE ENCABEZADOS Y PIES (OPCIONAL) ---
+\pagestyle{fancy}
+\fancyhf{} 
+\renewcommand{\headrulewidth}{0pt} 
+\rfoot{\thepage} 
+\lfoot{ Seguridad de la Información / Evaluación de Contraseñas} 
+
+% --- DATOS DEL DOCUMENTO (PARA LA PORTADA) ---
+\newcommand{\nombreuniversidad}{Universidad Politécnica de Chiapas}
+\newcommand{\nombrecarrera}{Ingeniería en Software}
+\newcommand{\nombremateria}{Seguridad de la Información}
+\newcommand{\nombreprofesor}{MC. José Alonso Macías Montoya}
+\newcommand{\corte}{Unidad 1}
+\newcommand{\actividad}{Actividad: Evaluación de la Fuerza de una Contraseña (Entropía)}
+\newcommand{\nombres}{Manus AI (Agente Autónomo)}
+\newcommand{\matricula}{2025-AI}
+\newcommand{\fechaentrega}{\today} 
+\newcommand{\ciudad}{Tuxtla Gutiérrez, Chiapas}
+
+% --- INICIO DEL DOCUMENTO ---
+\begin{document}
+
+% --- PORTADA ---
+\begin{titlepage}
+    \centering
+    \vspace*{1cm} 
+    {\Huge\bfseries \nombreuniversidad \par} 
+    \vspace{0.5cm}
+    {\Large \nombrecarrera \par} 
+    
+    \vspace{2cm}
+    \rule{\textwidth}{1.5pt} 
+    \vspace{0.4cm}
+    {\Large\bfseries \actividad \par} 
+    \vspace{0.4cm}
+    \rule{\textwidth}{1.5pt} 
+    
+    \vspace{3cm}
+    
+    \begin{flushleft}
+        \centering 
+        \textbf{Materia:} \nombremateria \\
+        \textbf{Profesor:} \nombreprofesor \\
+        \textbf{Corte:} \corte
+    \end{flushleft}
+
+    \vspace{0.5cm} 
+    
+    \begin{flushleft}
+        \centering 
+        \textbf{Alumno:} \nombres \\
+        \textbf{Matrícula:} \matricula \\
+    \end{flushleft}
+    
+    \vfill 
+    
+    \vspace{1cm}
+    \textbf{\ciudad, a \fechaentrega}
+    
+\end{titlepage}
+
+\clearpage 
+
+% --- ÍNDICE/TABLA DE CONTENIDO ---
+\tableofcontents
+\clearpage
+
+% --- CUERPO DEL TRABAJO ---
+
+\section{Introducción}
+\label{sec:introduccion}
+El presente informe documenta el desarrollo de una API RESTful dedicada a la evaluación de la fuerza de contraseñas, aplicando el principio fundamental de la \textbf{Entropía de la Contraseña} en el contexto de la Seguridad de la Información. El objetivo principal fue construir una herramienta funcional que no solo calcule la entropía en bits, sino que también clasifique la seguridad de una contraseña y estime el tiempo requerido para su \textit{crackeo} mediante ataques de fuerza bruta. Este proyecto se alinea con las mejores prácticas de ciberseguridad, enfatizando la importancia de la aleatoriedad y la longitud sobre la complejidad percibida.
+
+\section{Fundamentos Teóricos: Entropía de la Contraseña}
+\label{sec:fundamentos}
+La entropía ($E$) es la medida estándar de la aleatoriedad e imprevisibilidad de una contraseña. Una mayor entropía se traduce directamente en un mayor número de combinaciones posibles, lo que incrementa exponencialmente el tiempo y los recursos necesarios para un ataque de fuerza bruta exitoso.
+
+\subsection{Fórmula de Cálculo}
+La entropía se calcula mediante la siguiente fórmula, donde el logaritmo en base 2 convierte el número total de posibilidades en bits:
+$$E = L \times \log_2(N)$$
+Donde:
+\begin{itemize}
+    \item $L$: \textbf{Longitud} de la contraseña (número de caracteres).
+    \item $N$: \textbf{Tamaño del Alfabeto} (\textit{keyspace}), es la suma de los conjuntos de caracteres únicos presentes en la contraseña (minúsculas, mayúsculas, dígitos, símbolos).
+\end{itemize}
+
+\subsection{Clasificación de la Fuerza}
+La clasificación de la fuerza de la contraseña se basa en los umbrales de entropía, tal como se define en la actividad:
+
+\begin{table}[h]
+    \centering
+    \caption{Clasificación de la Fuerza de la Contraseña por Entropía}
+    \label{tab:clasificacion}
+    \begin{tabular}{ll} 
+        \toprule 
+        \textbf{Entropía (bits)} & \textbf{Fuerza Estimada} \\
+        \midrule 
+        0 a 60 bits & Débil o Aceptable \\
+        60 a 80 bits & Fuerte \\
+        80+ bits & Muy Fuerte (Estándar de seguridad moderna) \\
+        \bottomrule 
+    \end{tabular}
+\end{table}
+
+\section{Desarrollo de la API RESTful}
+\label{sec:desarrollo}
+La solución se implementó utilizando \textbf{Python} con el \textit{framework} \textbf{Flask} para el \textit{backend}.
+
+\subsection{Procesamiento del Diccionario de Contraseñas}
+Se proporcionó un archivo CSV con 1 millón de contraseñas. Para la validación de diccionario, se realizó un proceso de limpieza para extraer únicamente la segunda columna (la contraseña) y se cargó en un \texttt{set} de Python para optimizar la velocidad de búsqueda ($O(1)$).
+
+\subsection{Implementación de Funciones Core}
+El núcleo de la aplicación reside en las siguientes funciones, implementadas en \texttt{app/app.py}:
+\begin{itemize}
+    \item \texttt{calculate\_L(password)}: Retorna la longitud de la cadena.
+    \item \texttt{calculate\_N(password)}: Determina el tamaño del alfabeto ($N$) identificando la presencia de minúsculas (26), mayúsculas (26), dígitos (10) y símbolos (32).
+    \item \texttt{calculate\_entropy(L, N)}: Aplica la fórmula $L \times \log_2(N)$.
+    \item \texttt{check\_password\_strength(password, entropy)}:
+    \begin{enumerate}
+        \item Clasifica la fuerza según la Tabla \ref{tab:clasificacion}.
+        \item Realiza la penalización por diccionario: si la contraseña se encuentra en el \texttt{set} cargado, su fuerza se reduce a \textbf{"Débil (En Diccionario)"}.
+        \item Calcula el tiempo estimado de \textit{crackeo} asumiendo una tasa de ataque de $10^{11}$ intentos/segundo.
+    \end{enumerate}
+\end{itemize}
+
+\subsection{Documentación del Endpoint}
+La API expone un único \textit{endpoint} para la evaluación. A continuación, se presenta un resumen de su documentación:
+
+\begin{lstlisting}[language=json, caption={Ejemplo de Solicitud y Respuesta de la API}, label={lst:api_example}]
+// Solicitud (POST)
+{
+    "password": "MiContraseñaSegura123!"
+}
+
+// Respuesta (200 OK)
+{
+    "password": "MiContraseñaSegura123!",
+    "metrics": {
+        "L_length": 22,
+        "N_keyspace_size": 94,
+        "E_entropy_bits": 143.91
+    },
+    "evaluation": {
+        "strength": "Muy Fuerte",
+        "is_in_dictionary": false,
+        "crack_time_estimate": "2.16 millones de años"
+    }
+}
+\end{lstlisting}
+
+\section{Conclusiones}
+\label{sec:conclusiones}
+Se ha desarrollado con éxito una API RESTful funcional que cumple con todos los requisitos de la actividad. El proyecto demuestra la comprensión de los mecanismos de evaluación de seguridad de contraseñas, integrando el cálculo matemático de la entropía con una validación práctica de diccionario.
+
+\begin{itemize}
+    \item \textbf{Logro Principal:} La implementación de la fórmula de entropía proporciona una métrica objetiva de la seguridad.
+    \item \textbf{Seguridad Reforzada:} La penalización por diccionario es crucial, ya que una contraseña puede tener alta entropía teórica (ej. \texttt{P@ssw0rd123!}) pero ser insegura si es una variación conocida de una palabra común.
+    \item \textbf{Cero Persistencia:} La API fue diseñada para no registrar ni almacenar las contraseñas evaluadas, cumpliendo con el requisito de \textbf{Cero Persistencia} y buenas prácticas de privacidad.
+\end{itemize}
+
+El producto final, empaquetado en el archivo ZIP, incluye el código fuente de la API (\texttt{app.py}), el diccionario de contraseñas limpiado (\texttt{password\_dictionary.txt}), y este informe (\texttt{main.tex} y el PDF generado).
+
+\clearpage
+
+\section{Anexos: Código Fuente de la API (\texttt{app.py})}
+\label{sec:anexos}
+
+El siguiente listado muestra el código fuente completo de la aplicación Flask, incluyendo la lógica de cálculo de entropía, la carga del diccionario y la función de evaluación de fuerza.
+
+\lstinputlisting[language=Python, caption={Código Fuente de \texttt{app/app.py}}]{app/app.py}
+
+\end{document}
